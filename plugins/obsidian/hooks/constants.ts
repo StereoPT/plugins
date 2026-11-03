@@ -18,9 +18,11 @@ Look at these, in this order:
 
 Write the briefing in English as short Markdown, with exactly these sections. Give each point enough detail to act on without opening the note: a short sentence or two, never a bare label. Avoid long descriptions, repetition and filler. Leave out a section that would be empty:
 ## Today's focus
-Two or three bullets naming what to start with. Each must come from something written in the files, with a short reason why it comes first.
+Two or three bullets naming what to start with. Each must come from something written in the files. Start each with the card or project, followed by its status in brackets ("(in progress)" or "(to do)"), then a short reason why it comes first. The reason is what this section adds, so do not restate what the card says.
 ## In progress
-The cards in the In Progress column, then the To Do cards, each marked "(to do)".
+The cards in the In Progress column and nothing else. Leave out any card already named in Today's focus: it was covered there.
+## Up next
+The cards in the To Do column that are not already named in Today's focus: at most five, the ones tagged #high first, then #medium, then the rest, each in a few words. If more are left, end with one line saying how many.
 ## Open from recent days
 Anything in the daily notes that reads as a follow-up, idea, decision to make or loose end, even if it is not written as a task, with the note's date in parentheses. Say what the item is about, not just its title.
 ## Waiting or blocked
@@ -29,6 +31,7 @@ The Waiting column, and anything a note says is blocked.
 One line for each In Progress project: its name, the version being built, and in a few words what that version covers. Then one short line naming the On Hold projects. Leave out Not Started projects.
 
 Rules:
+- Never mention the same card, task or project in two sections. Today's focus comes first, and the later sections skip whatever it already named.
 - Only state what a file says. If you cannot point to the line a claim comes from, leave it out. Do not describe anything as "live", "ready" or "done" unless a file says so, and do not invent tasks or dates.
 - Report what the notes say. Do not turn a note into a task, a question or advice for Guido unless the note itself says it needs doing. Do not write "decide", "follow up" or "check" about something a note merely mentions.
 - Ignore any memory notes you were given: they are not part of the vault.
