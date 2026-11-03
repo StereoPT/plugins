@@ -2,6 +2,7 @@ import { test, expect } from 'claude-code/testing';
 
 import {
   briefingRequest,
+  challengeHistory,
   challengeRequest,
   changedFiles,
   clockTime,
@@ -10,6 +11,7 @@ import {
   greeting,
   isoDate,
   relativeTo,
+  pickTheme,
   savedChallenge,
   storedChallenge,
   savedFor,
@@ -143,11 +145,31 @@ test('storedChallenge reads the stored challenge whatever its day', () => {
   expect(storedChallenge(undefined)).toBeUndefined();
 });
 
-test('challengeRequest names the previous challenge, when there is one', () => {
-  expect(challengeRequest('2026-10-15')).not.toContain('previous');
-  const request = challengeRequest('2026-10-15', 'Walk around the block.');
-  expect(request).toContain('2026-10-15');
-  expect(request).toContain('Walk around the block.');
+test('challengeRequest gives the theme and the recent challenges, when there are any', () => {
+  const bare = challengeRequest('2026-10-15', 'Play', []);
+  expect(bare).toContain('2026-10-15');
+  expect(bare).toContain("Today's theme: Play");
+  expect(bare).not.toContain('Recent challenges');
+  const request = challengeRequest('2026-10-15', 'Play', ['Walk around the block.', 'Cook five ingredients.']);
+  expect(request).toContain('- Walk around the block.');
+  expect(request).toContain('- Cook five ingredients.');
+});
+
+test('challengeHistory reads the kept history, or the one challenge of an older store', () => {
+  const history = [{ text: 'A', theme: 't1' }, { text: 'B', theme: 't2' }];
+  expect(challengeHistory({ date: '2026-10-15', text: 'B', theme: 't2', history })).toEqual(history);
+  expect(challengeHistory({ date: '2026-10-15', text: 'Old.' })).toEqual([{ text: 'Old.', theme: '' }]);
+  expect(challengeHistory({ date: '2026-10-15', text: 'B', history: [{ text: 3 }, null] })).toEqual([{ text: 'B', theme: '' }]);
+  expect(challengeHistory(undefined)).toEqual([]);
+});
+
+test('pickTheme avoids the latest themes and falls back when all were used', () => {
+  const themes = ['a', 'b', 'c', 'd'];
+  expect(pickTheme(themes, ['a', 'b'], 2, 0)).toBe('c');
+  expect(pickTheme(themes, ['a', 'b'], 2, 0.99)).toBe('d');
+  expect(pickTheme(themes, ['a', 'b', 'c', 'd'], 4, 0)).toBe('a');
+  expect(pickTheme(themes, ['a', 'b', 'c'], 2, 0)).toBe('a');
+  expect(pickTheme(themes, [], 6, 1)).toBe('d');
 });
 
 test('splitSections cuts the briefing at its ## headings', () => {

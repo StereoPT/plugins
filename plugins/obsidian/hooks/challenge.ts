@@ -3,12 +3,21 @@ import type { EngineInterface } from 'claude-code';
 
 import type { Challenge, ChallengeStore } from '../types';
 
-import { CHALLENGE_KEY, CHALLENGE_PROMPT, IDLE_CHALLENGE } from './constants';
 import {
+  CHALLENGE_KEPT,
+  CHALLENGE_KEY,
+  CHALLENGE_PROMPT,
+  CHALLENGE_RECENT,
+  CHALLENGE_THEMES,
+  IDLE_CHALLENGE,
+  THEME_COOLDOWN,
+} from './constants';
+import {
+  challengeHistory,
   challengeRequest,
   isoDate,
+  pickTheme,
   savedChallenge,
-  storedChallenge,
 } from './utils';
 
 // Declared again in register.tsx, which draws it: the validator reads an atom
@@ -25,11 +34,21 @@ export async function chooseChallenge($: EngineInterface): Promise<void> {
   await update($, challenge, () => ({ status: 'running' }));
   const today = isoDate(new Date());
   try {
-    const stored = await $.store.get(CHALLENGE_KEY);
+    const history = challengeHistory(await $.store.get(CHALLENGE_KEY));
+    const theme = pickTheme(
+      CHALLENGE_THEMES,
+      history.map((past) => past.theme),
+      THEME_COOLDOWN,
+      Math.random(),
+    );
     const result = await $.model.complete({
       model: 'haiku',
       system: CHALLENGE_PROMPT,
-      prompt: challengeRequest(today, storedChallenge(stored)?.text),
+      prompt: challengeRequest(
+        today,
+        theme,
+        history.slice(-CHALLENGE_RECENT).map((past) => past.text),
+      ),
       maxTokens: 200,
     });
     const text = result.isAnswered ? result.text.trim() : '';
@@ -44,6 +63,8 @@ export async function chooseChallenge($: EngineInterface): Promise<void> {
     await $.store.set(CHALLENGE_KEY, {
       date: today,
       text,
+      theme,
+      history: [...history, { text, theme }].slice(-CHALLENGE_KEPT),
     } satisfies ChallengeStore);
     await update($, challenge, () => ({ status: 'done', text }));
   } catch (error: unknown) {

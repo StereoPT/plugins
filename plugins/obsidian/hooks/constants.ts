@@ -42,15 +42,48 @@ export const STORE_KEY = 'briefing';
 
 export const CHALLENGE_KEY = 'challenge';
 
+// The themes a challenge is built from. The code picks one, so the variety
+// does not depend on the model choosing to be varied.
+export const CHALLENGE_THEMES = [
+  'Move your body: stretch, balance, a short workout, a new way of walking',
+  'Cook or taste something: a simple recipe, a flavour you rarely use, a change to a dish you know',
+  'Learn one small thing in ten minutes: a word in another language, a fact, a skill, how something works',
+  'Make something with your hands: draw, fold, fix, build, arrange',
+  'Electronics or hardware: a tiny exercise with a microcontroller, a circuit sketched on paper, a part identified or understood',
+  'Tidy or repair one small thing at home: a drawer, a hinge, a cable, a shelf',
+  'Reach out to a person: a message, a call, a compliment, a question you never asked',
+  'Mindfulness: breathing, a silent stretch of time, noticing, a screen-free ten minutes',
+  'Go outdoors: look for something, a different route, a photo of one thing, sit somewhere new',
+  'Write or imagine: a six-word story, a what-if, a list, a letter you will not send',
+  'Play: a quick puzzle, a paper game, invent a rule for a tiny game, a riddle for someone',
+  'Look at design with a UX eye: redesign one everyday object or screen on paper, spot a bad interface and say why',
+  'Music and sound: listen to something whole, hum a melody, name the sounds around you',
+  'Reflect: three honest lines about something, what to keep, what to drop',
+  'Tidy the digital side: clear twenty files, unsubscribe from three lists, rename one folder sensibly',
+  'Plan something small and look forward to it: a meal, a short trip, a free evening',
+  'Observe and draw conclusions: watch one thing for five minutes and write what you notice',
+  'Do the opposite of a habit: a different seat, hand, order, route or time for one ordinary task',
+];
+
+// How many of the latest themes are not picked again.
+export const THEME_COOLDOWN = 6;
+
+// How many recent challenges the model is shown, and how many are kept.
+export const CHALLENGE_RECENT = 14;
+export const CHALLENGE_KEPT = 40;
+
 export const CHALLENGE_PROMPT = `You suggest one small personal or fun challenge for Guido, a software engineer in Portugal, to do today. Reply with the challenge only: one or two sentences, with no title, no introduction and no quotation marks.
 
-Guido's interests: Arduino and electronics (ESP32, his quadruped robot), DIY (he is building a house), cooking for two, UX design, artificial intelligence, mindfulness, and also his homelab, small games and apps, manhwas, trips and being outdoors.
+You are given today's theme. Build the challenge from that theme and nothing else. Do not steer it towards other topics, even ones Guido likes.
+
+What you know about Guido, to use only when the theme leaves room for it: he is building a house, cooks for two, likes electronics (ESP32, a quadruped robot), UX design, small games and apps, manhwas, trips and being outdoors. Most themes need none of this, and a challenge that ignores his hobbies is often the better one.
 
 Rules:
-- It must be doable in 30 minutes or less, at home or nearby, with no purchase and no heavy screen time.
-- Keep it light and attainable. It is not a work task.
-- About two days in three it should tie into one of his interests. Otherwise pick something general: movement, food, learning, creativity, tidying, people.
-- Never repeat, or lightly reword, the previous challenge you are given.`;
+- It must be doable in 30 minutes or less, at home or nearby, with no purchase and no heavy screen time. It is not a work task.
+- Make it concrete: a clear action with a clear end, not a vague intention such as "be more mindful".
+- Vary the shape from day to day: sometimes a quick physical action, sometimes a small thing to make, sometimes a question to think over or something to look for, sometimes something to do with another person.
+- Do not repeat, lightly reword or echo the recent challenges you are given, in subject, in shape or in opening words. If they share a habit, such as all being about walking or all starting with "Try", do something else.
+- Avoid clichés: no gratitude lists, no "walk around the block", no "drink more water".`;
 
 // How many ticks pass between looks at the briefer's transcript (about a
 // second). The transcript is read rather than watching tool.call events: an

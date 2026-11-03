@@ -25,8 +25,18 @@ export type Saved = {
   writtenAt: number;
 };
 
-// The challenge as kept between sessions: the one chosen last, and its day.
-export type ChallengeStore = { date: string; text: string };
+// A challenge chosen before and the theme it was built from, kept so the next
+// ones differ from it.
+export type PastChallenge = { text: string; theme: string };
+
+// The challenge as kept between sessions: the one chosen last and its day, with
+// the theme it came from and the ones chosen before it, the last one included.
+export type ChallengeStore = {
+  date: string;
+  text: string;
+  theme?: string;
+  history?: PastChallenge[];
+};
 
 // The input of a Read, Glob or Grep call, as far as the pane describes it.
 export type ToolInput = { file_path?: string; pattern?: string; path?: string };

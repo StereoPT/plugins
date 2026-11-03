@@ -1,5 +1,6 @@
 import type {
   ChallengeStore,
+  PastChallenge,
   Saved,
   Section,
   ToolInput,
@@ -132,9 +133,46 @@ export const savedChallenge = (
   return stored?.date === today ? stored.text : undefined;
 };
 
-export const challengeRequest = (today: string, previous?: string): string =>
-  `Today is ${today}.${
-    previous ? `\n\nThe previous challenge, not to be repeated: ${previous}` : ''
+// The challenges chosen so far, the latest last. A store written before the
+// history was kept holds only the latest challenge, which becomes the history.
+export const challengeHistory = (value: unknown): PastChallenge[] => {
+  const stored = storedChallenge(value);
+  if (stored === undefined) return [];
+  const { history, theme } = value as Partial<ChallengeStore>;
+  const past = (Array.isArray(history) ? history : []).filter(
+    (item): item is PastChallenge =>
+      typeof item?.text === 'string' && item.text !== '' && typeof item.theme === 'string',
+  );
+
+  return past.length > 0
+    ? past
+    : [{ text: stored.text, theme: typeof theme === 'string' ? theme : '' }];
+};
+
+// A theme at random from those not among the last `cooldown` used. When every
+// theme was used lately, any of them.
+export const pickTheme = (
+  themes: readonly string[],
+  used: readonly string[],
+  cooldown: number,
+  random: number,
+): string => {
+  const recent = used.slice(-cooldown);
+  const open = themes.filter((theme) => !recent.includes(theme));
+  const pool = open.length > 0 ? open : themes;
+
+  return pool[Math.min(pool.length - 1, Math.floor(random * pool.length))] ?? '';
+};
+
+export const challengeRequest = (
+  today: string,
+  theme: string,
+  recent: readonly string[],
+): string =>
+  `Today is ${today}.\n\nToday's theme: ${theme}${
+    recent.length > 0
+      ? `\n\nRecent challenges, which today's must not repeat or resemble:\n${recent.map((text) => `- ${text}`).join('\n')}`
+      : ''
   }\n\nGive today's challenge.`;
 
 // The briefing split at its `## ` headings, so the briefing pane can colour them. A
